@@ -76,7 +76,7 @@ def generate_urdf_from_obj(obj_file_path: str, urdf_file_path: str = None) -> st
     else:
         raise RuntimeError(f"Failed to create URDF file at {urdf_file_path}")
 
-MANIPTRANS_BASE_PATH = "/home/ruoqu/crq_ws/ManipTrans"
+MANIPTRANS_BASE_PATH = "/home/ruoqu/crq_ws/dexx/ManipTrans"
 
 @register_manipdata("robotool_rh")
 class RobotoolDatasetDexHandRH(ManipData):
@@ -129,7 +129,7 @@ class RobotoolDatasetDexHandRH(ManipData):
         if tool_obj_file_path is not None:
             self.tool_obj_file_path = tool_obj_file_path
         else:
-            self.tool_obj_file_path = "/home/ruoqu/crq_ws/ManipTrans/data/robotool/models/squeegee/cleaned_mesh_10000.obj"
+            self.tool_obj_file_path = "/home/ruoqu/crq_ws/dexx/ManipTrans/data/robotool/models/squeegee/cleaned_mesh_10000.obj"
         self.source_fps = source_fps
         
         if self.verbose:
@@ -627,7 +627,7 @@ if __name__ == "__main__":
     print("Test 1: Direct instantiation")
     print("=" * 50)
     mujoco2gym_transf = torch.eye(4, device="cuda:0")
-    tool_obj_path = "/home/ruoqu/crq_ws/ManipTrans/data/robotool/models/wooden_brush/cleaned_mesh_10000.obj"
+    tool_obj_path = "/home/ruoqu/crq_ws/dexx/ManipTrans/data/robotool/models/wooden_brush/cleaned_mesh_10000.obj"
     
     dataset = RobotoolDatasetDexHandRH(
         data_dir="data/robotool",

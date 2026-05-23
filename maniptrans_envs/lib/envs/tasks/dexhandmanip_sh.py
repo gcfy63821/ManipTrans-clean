@@ -1542,20 +1542,44 @@ def compute_imitation_reward(
     #     )
     #     & (running_progress_buf >= 8)
     # ) | error_buf
+    # ---- Original strict thresholds (commented out for fair comparison with
+    # the franka_sharpa codebase whose failed_execute is ~10x looser) ----
+    # failed_execute = (
+    #     (
+    #         (diff_obj_pos_dist > 0.02 / 0.243 * scale_factor**3)  # TODO
+    #         | (diff_thumb_tip_pos_dist > 0.04 / 0.6 * scale_factor)
+    #         | (diff_index_tip_pos_dist > 0.045 / 0.6 * scale_factor)
+    #         | (diff_middle_tip_pos_dist > 0.05 / 0.6 * scale_factor)
+    #         | (diff_pinky_tip_pos_dist > 0.06 / 0.6 * scale_factor)
+    #         | (diff_ring_tip_pos_dist > 0.06 / 0.6 * scale_factor)
+    #         | (diff_level_1_pos_dist > 0.07 / 0.6 * scale_factor)
+    #         | (diff_level_2_pos_dist > 0.08 / 0.6 * scale_factor)
+    #         | (diff_obj_rot_angle.abs() / np.pi * 180 > 30 / 0.243 * scale_factor**3)  # TODO
+    #         | torch.any((finger_tip_distance < 0.005) & ~(target_states["tip_contact_state"].any(1)), dim=-1)
+    #     )
+    #     & (running_progress_buf >= 8)
+    # ) | error_buf
+
+    # ---- Loose thresholds matching sharpa_tac_rl/franka_sharpa_env.py:3314-3348 ----
+    # All hand-tracking distance thresholds 10x larger; obj_pos 1.5x looser;
+    # obj_rot threshold same. Gate raised from running>=8 to >=20 (our env's
+    # earliest hand-tracking gate; obj_pos / obj_rot / premature_contact are
+    # gated at >=40 / >=50 / >=50 in our env, but kept on the same single gate
+    # here for code simplicity — see evaluate.py docstring for the divergence).
     failed_execute = (
         (
-            (diff_obj_pos_dist > 0.02 / 0.243 * scale_factor**3)  # TODO
-            | (diff_thumb_tip_pos_dist > 0.04 / 0.6 * scale_factor)
-            | (diff_index_tip_pos_dist > 0.045 / 0.6 * scale_factor)
-            | (diff_middle_tip_pos_dist > 0.05 / 0.6 * scale_factor)
-            | (diff_pinky_tip_pos_dist > 0.06 / 0.6 * scale_factor)
-            | (diff_ring_tip_pos_dist > 0.06 / 0.6 * scale_factor)
-            | (diff_level_1_pos_dist > 0.07 / 0.6 * scale_factor)
-            | (diff_level_2_pos_dist > 0.08 / 0.6 * scale_factor)
-            | (diff_obj_rot_angle.abs() / np.pi * 180 > 30 / 0.243 * scale_factor**3)  # TODO
+            (diff_obj_pos_dist > 0.03 / 0.243 * scale_factor**3)
+            | (diff_thumb_tip_pos_dist > 0.4 / 0.6 * scale_factor)
+            | (diff_index_tip_pos_dist > 0.45 / 0.6 * scale_factor)
+            | (diff_middle_tip_pos_dist > 0.5 / 0.6 * scale_factor)
+            | (diff_pinky_tip_pos_dist > 0.6 / 0.6 * scale_factor)
+            | (diff_ring_tip_pos_dist > 0.6 / 0.6 * scale_factor)
+            | (diff_level_1_pos_dist > 0.7 / 0.6 * scale_factor)
+            | (diff_level_2_pos_dist > 0.8 / 0.6 * scale_factor)
+            | (diff_obj_rot_angle.abs() / np.pi * 180 > 30 / 0.243 * scale_factor**3)
             | torch.any((finger_tip_distance < 0.005) & ~(target_states["tip_contact_state"].any(1)), dim=-1)
         )
-        & (running_progress_buf >= 8)
+        & (running_progress_buf >= 20)
     ) | error_buf
     reward_execute = (
         0.1 * reward_eef_pos

@@ -80,6 +80,16 @@ wandb_project: null  # set to your wandb project if using wandb
 wandb_tags: []
 wandb_logcode_dir: '' 
 
+# evaluate.py knobs (ignored by train.py)
+episodes_per_task: 20
+max_eval_steps: 200000
+deterministic: true
+eval_results_dir: dumps
+# Episodes that finish with running_progress_buf < eval_min_episode_length are
+# dropped from success-rate / phase / tracking-error stats and reported separately
+# as "discarded". Set to 0 to include all episodes.
+eval_min_episode_length: 8
+
 capture_video: False
 n_parallel_recorders: 8
 n_successful_videos_to_record: 50

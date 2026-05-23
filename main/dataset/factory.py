@@ -87,7 +87,14 @@ class ManipDataFactory:
         else:
             is_mirrored = False
 
-        if type(index) == str and "@" in index:
+        # ---- robotool_batch routing ----
+        # "rt/{task}/{exp}" or "rt/{task}/{exp}@{aug}" -> robotool_batch
+        # legacy "rt_{exp}" -> robotool_batch
+        # generic "r..." continues to route to "robotool" (must be checked AFTER "rt").
+        # Note: oakink2 also uses "@" so robotool_batch must be matched before oakink2.
+        if type(index) == str and (index.startswith("rt/") or index.startswith("rt_")):
+            dtype = "robotool_batch"
+        elif type(index) == str and "@" in index:
             dtype = "oakink2"
         elif type(index) == str and index.startswith("g"):
             dtype = "grabdemo"

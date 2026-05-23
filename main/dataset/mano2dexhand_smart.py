@@ -358,7 +358,7 @@ class Mano2Dexhand:
     def fitting(self, max_iter, obj_trajectory, target_wrist_pos, target_wrist_rot, target_mano_joints):
         frame_losses = []
         assert target_mano_joints.shape[0] == self.num_envs
-        breakpoint()
+        # breakpoint()
         target_wrist_pos = (self.mujoco2gym_transf[:3, :3] @ target_wrist_pos.T).T + self.mujoco2gym_transf[:3, 3]
         target_wrist_rot = self.mujoco2gym_transf[:3, :3] @ aa_to_rotmat(target_wrist_rot)
         target_mano_joints = target_mano_joints.view(-1, 3)
@@ -608,6 +608,12 @@ if __name__ == "__main__":
             dump_path = f"data/retargeting/favor_pass1-mirrored/mano2{str(dexhand)}/{os.path.split(demo_data['data_path'][0])[-1]}"
         elif dataset_type == "robotool":
             dump_path = f"data/retargeting/robotool/mano2{str(dexhand)}/{os.path.split(demo_data['data_path'][0])[-1].replace('.pkl', f'@{idx[-1]}.pkl')}"
+        elif dataset_type == "robotool_batch":
+            # idx format: "rt/{task}/{exp}" or "rt/{task}/{exp}@{aug}"
+            base_idx = idx.split("@")[0]
+            _, task, exp = base_idx.split("/", 2)
+            aug_tag = idx.split("@", 1)[1] if "@" in idx else "0"
+            dump_path = f"data/retargeting/robotool_batch/mano2{str(dexhand)}/{task}/{exp}@{aug_tag}.pkl"
         else:
             raise ValueError("Unsupported dataset type")
 
