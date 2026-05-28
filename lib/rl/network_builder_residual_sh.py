@@ -147,7 +147,8 @@ class ResRHDictObsNetwork(A2CBuilder.Network):
             out = self.actor_cnn(out)
             out = out.flatten(1)
 
-            base_sigma = torch.exp(base_logstd)
+            base_logstd = torch.nan_to_num(base_logstd, nan=-5.0, posinf=2.0, neginf=-5.0).clamp(-5.0, 2.0)
+            base_sigma = torch.exp(base_logstd).clamp(min=1e-6)
             base_distr = torch.distributions.Normal(base_mu, base_sigma, validate_args=False)
             base_action = base_distr.sample()
 

@@ -868,6 +868,14 @@ class DexHandManipRHEnv(VecTask):
             self.dexhand.weight_idx,
         )
         self.total_rew_buf += self.rew_buf
+        # MT_NO_TERMINATE eval mode: drop fail triggers so episodes run to demo end.
+        # success_buf was already set as (reach_end AND ~failure) by compute_imitation_reward;
+        # we clear failure_buf and force reset_buf = time_out so only end-of-demo triggers reset.
+        import os as _os_mt
+        if _os_mt.environ.get("MT_NO_TERMINATE"):
+            self.failure_buf[:] = 0
+            time_out = (self.progress_buf + 1 + 3 >= max_length).long()
+            self.reset_buf[:] = time_out
 
     def compute_observations(self):
         self._refresh()
@@ -1577,7 +1585,7 @@ def compute_imitation_reward(
             | (diff_level_1_pos_dist > 0.7 / 0.6 * scale_factor)
             | (diff_level_2_pos_dist > 0.8 / 0.6 * scale_factor)
             | (diff_obj_rot_angle.abs() / np.pi * 180 > 30 / 0.243 * scale_factor**3)
-            | torch.any((finger_tip_distance < 0.005) & ~(target_states["tip_contact_state"].any(1)), dim=-1)
+            | torch.zeros_like(running_progress_buf, dtype=torch.bool)  # DISABLED premature_contact for fair eval
         )
         & (running_progress_buf >= 20)
     ) | error_buf

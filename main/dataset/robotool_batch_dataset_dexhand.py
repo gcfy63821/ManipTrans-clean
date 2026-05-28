@@ -44,9 +44,9 @@ from .robotool_dataset_dexhand import generate_urdf_from_obj
 
 # Defaults: read processed demos + models from ManipTrans/data, write retargeting
 # outputs alongside under data/retargeting.
-DEFAULT_SHARPA_BATCH_DIR = "/home/ruoqu/crq_ws/dexx/ManipTrans/data/robotool_batch"
+DEFAULT_SHARPA_BATCH_DIR = "/root/sharpa_tac_rl/data/robotool_batch"
 DEFAULT_MANIPTRANS_RETARGET_DIR = (
-    "/home/ruoqu/crq_ws/dexx/ManipTrans/data/retargeting/robotool_batch"
+    "/root/ManipTrans-clean/data/retargeting/robotool_batch"
 )
 
 

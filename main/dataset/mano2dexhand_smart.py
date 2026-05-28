@@ -172,7 +172,10 @@ class Mano2Dexhand:
         self.dexhand_pose = gymapi.Transform()
         table_half_height = 0.015
         self._table_surface_z = table_pos.z + table_half_height
-        mujoco2gym_transf[:3, 3] = np.array([0, 0, self._table_surface_z])
+        _z_off = float(getattr(args, "z_offset", 0.0))
+        mujoco2gym_transf[:3, 3] = np.array([0, 0, self._table_surface_z + _z_off])
+        if _z_off != 0.0:
+            print(f"[INFO] Applying z_offset={_z_off} m on top of table_surface_z={self._table_surface_z}")
         self.mujoco2gym_transf = torch.tensor(mujoco2gym_transf, device=self.sim_device, dtype=torch.float32)
 
         self.num_envs = args.num_envs
@@ -558,6 +561,11 @@ if __name__ == "__main__":
                 "name": "--side",
                 "type": str,
                 "default": "right",
+            },
+            {
+                "name": "--z_offset",
+                "type": float,
+                "default": 0.0,
             },
         ],
     )

@@ -33,6 +33,26 @@ import hydra
 
 from omegaconf import DictConfig, OmegaConf
 import lib
+# --- inspire eval recorder hook (active only when EVAL_OUT_DIR set) ---
+import os as _os
+if _os.environ.get("EVAL_OUT_DIR"):
+    import sys as _sys
+    _sys.path.insert(0, "/root/ManipTrans-clean/main/rl")
+    import _inject_eval_recorder  # noqa: F401
+import os as _os2
+if _os2.environ.get("VIDEO_OUT_DIR"):
+    import sys as _sys2
+    _sys2.path.insert(0, "/root/ManipTrans-clean/main/rl")
+    import _inject_video_recorder
+import os as _os3
+if _os3.environ.get("UNIFORM_OUT_DIR"):
+    import sys as _sys3
+    _sys3.path.insert(0, "/root/ManipTrans-clean/main/rl")
+    import _inject_uniform_recorder
+    print("[train.py] uniform recorder loaded", flush=True)
+    print("[train.py] video recorder loaded", flush=True)
+    print("[train.py] eval recorder loaded", flush=True)
+
 
 
 def preprocess_train_config(cfg, config_dict):

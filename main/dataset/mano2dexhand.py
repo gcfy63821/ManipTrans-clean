@@ -517,6 +517,10 @@ if __name__ == "__main__":
             dump_path = f"data/retargeting/favor_pass1-mirrored/mano2{str(dexhand)}/{os.path.split(demo_data['data_path'][0])[-1]}"
         elif dataset_type == "robotool":
             dump_path = f"data/retargeting/robotool/mano2{str(dexhand)}/{os.path.split(demo_data['data_path'][0])[-1].replace('.pkl', f'@{idx[-1]}.pkl')}"
+        elif dataset_type == "robotool_batch":
+            _idx = idx[3:] if idx.startswith("rt/") else idx
+            _task, _exp = _idx.split("/", 1)
+            dump_path = f"data/retargeting/robotool_batch/mano2{str(dexhand)}/{_task}/{_exp}@0.pkl"
         else:
             raise ValueError("Unsupported dataset type")
 
